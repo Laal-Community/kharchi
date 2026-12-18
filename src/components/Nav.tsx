@@ -1,31 +1,44 @@
-import type { ReactNode } from "react";
 import { BiTrash } from "react-icons/bi";
 import { Form, NavLink } from "react-router-dom";
+import { getLang, setLang, t, type Lang } from "../i18n";
 import "./Nav.scss";
 
-const Nav = ({ userName }: { userName: ReactNode }) => {
+const LANGS: { id: Lang; label: string }[] = [
+  { id: "fa", label: "فارسی" },
+  { id: "ps", label: "پښتو" },
+];
+
+const Nav = ({ userName }: { userName: string | null }) => {
+  const lang = getLang();
   return (
     <nav>
-      <NavLink to="/" aria-label="Go to home">
-        <img src="/logo-mark.svg" alt="Image of home" height={30} width={30} />
-        <span>bugify</span>
+      <NavLink to="/" aria-label={t("homeAria")} className="brand">
+        <img src="/logo-mark.svg" alt="" height={34} width={34} />
+        <span>{t("appName")}</span>
       </NavLink>
-      {userName && (
-        <Form
-          method="post"
-          action="logout"
-          onSubmit={(event) => {
-            if (!confirm("Delete user and all data?")) {
-              event.preventDefault();
-            }
-          }}
-        >
-          <button type="submit" className="btn btn--warning">
-            <span>Delete User</span>
-            <BiTrash width={20} />
-          </button>
-        </Form>
-      )}
+      <div className="nav-actions">
+        <div className="lang" role="group" aria-label={t("langAria")}>
+          {LANGS.map((l) => (
+            <button key={l.id} type="button" aria-pressed={lang === l.id} onClick={() => setLang(l.id)}>
+              {l.label}
+            </button>
+          ))}
+        </div>
+        {userName && (
+          <Form
+            method="post"
+            action="logout"
+            onSubmit={(event) => {
+              if (!confirm(t("confirmDeleteUser"))) event.preventDefault();
+            }}
+          >
+            <button type="submit" className="btn btn--warning">
+              <span>{t("deleteUser")}</span>
+              <BiTrash width={20} />
+            </button>
+          </Form>
+        )}
+      </div>
     </nav>
   );
 };

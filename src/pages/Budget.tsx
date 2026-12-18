@@ -1,33 +1,28 @@
-import React from "react";
 import { useLoaderData } from "react-router-dom";
 import AddExpenseForm from "../components/AddExpenseForm";
 import BudgetItem from "../components/BudgetItem";
 import Table from "../components/Table";
+import { t } from "../i18n";
+import type { BudgetType, ExpenseType } from "../types";
 
 const BudgetPage = () => {
-  const { budget, expenses } = useLoaderData();
+  const { budget, expenses } = useLoaderData() as { budget: BudgetType; expenses: ExpenseType[] };
+  const sorted = [...expenses].sort((a, b) => b.createdAt - a.createdAt);
   return (
-    <div
-      className="grid-lg"
-      style={
-        {
-          "--accent": budget.color,
-        } as React.CSSProperties
-      }
-    >
+    <div className="grid-lg" style={{ "--accent": budget.color } as React.CSSProperties}>
       <h1 className="h2">
-        <span className="accent">{budget.name}</span> Overview
+        {t("overview")} <span className="accent">{budget.name}</span>
       </h1>
       <div className="flex-lg">
-        <BudgetItem budget={budget} showDelete={true} />
+        <BudgetItem budget={budget} showDelete />
         <AddExpenseForm budgets={[budget]} />
       </div>
-      {expenses && expenses.length > 0 && (
+      {sorted.length > 0 && (
         <div className="grid-md">
           <h2>
-            <span className="accent">{budget.name}</span> Expenses
+            {t("expensesOf")} <span className="accent">{budget.name}</span>
           </h2>
-          <Table expenses={expenses} showBudget={false} />
+          <Table expenses={sorted} showBudget={false} />
         </div>
       )}
     </div>

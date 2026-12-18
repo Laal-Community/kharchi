@@ -1,90 +1,70 @@
-# 🐛 Bugify - Personal Finance Tracker 💰
+<div dir="rtl">
 
-**Bugify** is a modern web application designed to help users **manage finances**, **track expenses**, and **create budgets** effortlessly. Built with **React**, it offers a sleek and intuitive interface for all your money management needs.
+<img src="public/logo-mark.svg" width="72" height="72" alt="">
 
-https://github.com/user-attachments/assets/d57b5e4e-38c1-4fcd-ac15-00d4b5ab7dfc
+# خرچی
 
+فارسی · [پښتو](README.ps.md)
 
-## ✨ Features
+**خرچی** حساب ساده‌ای برای خرچ و بودجهٔ شخصی است: بودجه بسازید، خرچ‌های روزانه را بنویسید و ببینید هر بودجه چقدر باقی مانده است. مبلغ‌ها به افغانی (؋) و تاریخ‌ها به هجری شمسی نمایش داده می‌شود.
 
-- 📊 **Expense Tracking** – Log and categorize expenses with ease.
-- 💵 **Budget Management** – Create and monitor multiple budgets.
-- 📈 **Financial Overview** – Visualize spending habits and savings.
-- 📱 **Responsive Design** – Works seamlessly on all devices.
-- 🔒 **User Authentication** – Secure login and registration.
+## ویژگی‌ها
 
-## 🚀 Installation
+- ساختن چند بودجه (مثلاً سودا، کرایه، ترانسپورت) و دیدن خرچ‌شده و باقی‌مانده
+- ثبت خرچ با ارقام فارسی یا انگلیسی
+- هشدار وقتی خرچ از بودجه بیشتر شود
+- دو زبانه: فارسی (زبان اصلی) و پشتو
+- بدون ثبت‌نام و بدون سرور؛ اطلاعات فقط روی همین دستگاه می‌ماند
+- «حذف همهٔ اطلاعات» با یک دکمه
 
-### Prerequisites
+## اجرا
 
-- **Node.js** (v14.x or later)
-- **npm** or **yarn**
+به Node.js 22 یا تازه‌تر نیاز دارد.
 
-### Steps
+```bash
+git clone https://github.com/Laal-Community/kharchi.git
+cd kharchi
+npm install
+npm run dev
+```
 
-1. **Clone the Repository:**
-   ```bash
-   git clone https://github.com/homayunmmdy/Bugify.git
-   cd Bugify
-   ```
+| دستور | کار |
+| --- | --- |
+| `npm run dev` | اجرا برای توسعه |
+| `npm test` | تست‌ها |
+| `npm run lint` | بررسی کد |
+| `npm run build` | ساخت نسخهٔ انتشار در `dist/` |
+| `npm run audit` | بررسی امنیتی وابستگی‌ها |
 
-2. **Install Dependencies:**
-   ```bash
-   npm install
-   # or
-   yarn install
-   ```
-
-3. **Run the Application:**
-   ```bash
-   npm start
-   # or
-   yarn start
-   ```
-   The app will launch at [`http://localhost:3000`](http://localhost:3000).
-
-## 🛠️ Usage
-
-1. **🔐 Create an Account**  
-   Register or log in to access personalized financial tools.
-
-2. **💸 Manage Expenses**  
-   - Add and categorize expenses.  
-   - View spending trends via charts and reports.
-
-3. **📅 Create Budgets**  
-   - Set budgets for categories (e.g., groceries, entertainment).  
-   - Track progress to stay on target.
-
-4. **📊 Financial Overview**  
-   Get insights into income, expenses, and savings.
-
-## 📂 Project Structure
+## ساختار پروژه
 
 ```
 src/
-├── components/    # Reusable React components
-├── pages/         # Page views (dashboard, expenses, budgets)
-├── action/        # Application actions
-├── styles/        # SCSS styles (modular structure)
-├── util/          # Utility functions and logic
-public/            # Static assets (images, fonts)
+├── i18n.ts       متن‌های فارسی و پشتو
+├── helper.ts     ذخیره، بررسی ورودی و حساب
+├── actions.ts    loaderها و actionهای React Router
+├── components/   اجزای صفحه
+├── pages/        صفحه‌ها (داشبورد، بودجه، همهٔ خرچ‌ها)
+└── layout/       قالب صفحه
+test/             تست‌ها
 ```
 
-## 🤝 Contributing
+برای افزودن یا اصلاح متن، هر دو بخش `fa` و `ps` را در `src/i18n.ts` تغییر دهید.
 
-We welcome contributions! Here’s how:
+## امنیت
 
-1. **Fork** the repository.
-2. **Create a branch:**  
-   ```bash
-   git checkout -b feature/your-feature
-   ```
-3. **Commit changes:**  
-   ```bash
-   git commit -m "Add your feature"
-   ```
-4. **Push and open a PR** on GitHub.
-- **Improved spacing and structure** for readability.  
+[SECURITY.md](SECURITY.md) را ببینید.
 
-Let me know if you'd like any adjustments!
+## مشارکت
+
+اگر متن پشتو را بهتر می‌دانید یا مشکلی دیدید، یک Issue یا Pull Request بسازید.
+
+## جواز
+
+[LCRUL](LICENSE.md)؛ فونت وزیرمتن با جواز SIL OFL 1.1.
+
+---
+
+ساختهٔ [لعل کمیونیتی](https://github.com/Laal-Community)
+
+</div>
