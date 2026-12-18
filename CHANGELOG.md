@@ -1,0 +1,13 @@
+# Changelog
+
+## v1.0.0 (unreleased)
+
+Bugify becomes **Kharchi (خرچی)**, a Laal Community app.
+
+- New name, logo, colours and illustration; Persian is the main language and Pashto the second, with a language switch. The whole app is right-to-left with the bundled Vazirmatn font.
+- Amounts in Afghani (؋), dates in the Solar Hijri calendar; amounts can be typed with Persian or Latin digits.
+- Security: dependencies updated (19 known vulnerabilities, 2 critical, now 0); Content Security Policy and security headers; every input validated (name length, positive bounded amounts, expense only for an existing budget); corrupted or tampered storage no longer crashes the app; "Delete all data" now really removes budgets and expenses, not just the name; error pages no longer show raw errors; no source maps in the build.
+- Fixed: "View all expenses" linked to a page that did not exist; an expense whose budget was gone crashed the table; spending above the budget showed a negative "remaining".
+- Data saved by Bugify moves to the new keys automatically.
+- Tests (Vitest), CI with `npm audit`, Dependabot, SECURITY.md.
+- License: Laal Community Restricted Use License (LCRUL).

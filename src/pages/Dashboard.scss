@@ -15,14 +15,14 @@
   display: -ms-grid;
   display: grid;
   gap: var(--space-sm);
-  background-color: var(--bkg);
+  background-color: hsl(var(--bkg));
   padding: var(--space-xl);
   border-radius: var(--round-lg);
   -webkit-box-shadow: 0.25em 0.3em 1em hsl(var(--muted) / 0.2);
   box-shadow: 0.25em 0.3em 1em hsl(var(--muted) / 0.2);
   border-top: 0.15em solid white;
-  border-left: 0.15em solid white;
-  border-right: 0.15em solid hsl(var(--bkg));
+  border-inline-start: 0.15em solid white;
+  border-inline-end: 0.15em solid hsl(var(--bkg));
   border-bottom: 0.15em solid hsl(var(--bkg));
 
   &::before {

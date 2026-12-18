@@ -1,118 +1,191 @@
+import { locale, t } from "./i18n";
 import type { BudgetType, ExpenseType } from "./types";
 
-export const wait = () =>
-  new Promise((res) => setTimeout(res, Math.random() * 800));
+// ---------- Limits ----------
+export const MAX_NAME = 60;
+export const MAX_AMOUNT = 1e12;
 
-// colors
-const generateRandomColor = () => {
-  // @ts-ignore
-  const existingBudgetLength = fetchData("budgets")?.length ?? 0;
-  return `${existingBudgetLength * 34} 65% 50%`;
-};
+const KEYS = {
+  user: "kharchi:userName",
+  budgets: "kharchi:budgets",
+  expenses: "kharchi:expenses",
+} as const;
 
-// Local storage
-export const fetchData = <T>(key: string): T | null => {
-  const data = localStorage.getItem(key);
-  return data ? (JSON.parse(data) as T) : null;
-};
+// Keys used by the app before the rename (Bugify). Moved once, then removed.
+const OLD_KEYS = { user: "userName", budgets: "budgets", expenses: "expenses" } as const;
 
-// load the username 
-export function loadUserName() {
-  const userName = fetchData("userName");
-  return { userName }
+// ---------- Validation ----------
+const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
+const isAmount = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v) && v > 0 && v <= MAX_AMOUNT;
+const isName = (v: unknown): v is string => typeof v === "string" && v.trim().length > 0 && v.length <= MAX_NAME;
+const isId = (v: unknown): v is string => typeof v === "string" && /^[A-Za-z0-9-]{1,64}$/.test(v);
+const isTime = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v) && v >= 0;
+const isColor = (v: unknown): v is string => typeof v === "string" && /^\d{1,4} \d{1,3}% \d{1,3}%$/.test(v);
+
+function toBudget(v: unknown): BudgetType | null {
+  if (!isObj(v) || !isId(v.id) || !isName(v.name) || !isAmount(v.amount)) return null;
+  return {
+    id: v.id,
+    name: v.name,
+    amount: v.amount,
+    color: isColor(v.color) ? v.color : "158 64% 32%",
+    createdAt: isTime(v.createdAt) ? v.createdAt : 0,
+  };
 }
 
-// delete item from local storage
-export const deleteItem = ({ key, id } : {key : string , id?: unknown}) => {
-  const existingData = fetchData(key);
-  if (id) {
-    //@ts-ignore
-    const newData = existingData.filter((item) => item.id !== id);
-    return localStorage.setItem(key, JSON.stringify(newData));
-  }
-  return localStorage.removeItem(key);
-};
+function toExpense(v: unknown): ExpenseType | null {
+  if (!isObj(v) || !isId(v.id) || !isName(v.name) || !isAmount(v.amount) || !isId(v.budgetId)) return null;
+  return { id: v.id, name: v.name, amount: v.amount, budgetId: v.budgetId, createdAt: isTime(v.createdAt) ? v.createdAt : 0 };
+}
 
-// create budget
-export const createBudget = ({ name, amount }: {name : FormDataEntryValue, amount : FormDataEntryValue}) => {
-  const existingBudgets = fetchData("budgets") ?? [];
-  
-  // @ts-ignore
-  const duplicateBudget = existingBudgets.find((budget) => budget.name === name);
-  if (duplicateBudget) {
-    throw new Error("预算名称已存在，请使用不同的名称。");
+// ---------- Storage ----------
+// Everything stays in this browser's localStorage. Reads never throw: broken or tampered data is ignored
+// item by item instead of crashing the app.
+function readRaw(key: string): unknown {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw == null ? null : JSON.parse(raw);
+  } catch {
+    return null;
   }
+}
 
-  const newItem = {
-    id: crypto.randomUUID(),
-    name: name,
+function write(key: string, value: unknown) {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    throw new Error(t("errStorage"));
+  }
+}
+
+function remove(key: string) {
+  try {
+    localStorage.removeItem(key);
+  } catch {
+    /* storage unavailable */
+  }
+}
+
+function migrate() {
+  try {
+    (Object.keys(KEYS) as (keyof typeof KEYS)[]).forEach((k) => {
+      const old = localStorage.getItem(OLD_KEYS[k]);
+      if (old != null && localStorage.getItem(KEYS[k]) == null) localStorage.setItem(KEYS[k], old);
+      if (old != null) localStorage.removeItem(OLD_KEYS[k]);
+    });
+  } catch {
+    /* storage unavailable */
+  }
+}
+
+export function getUserName(): string | null {
+  migrate();
+  const v = readRaw(KEYS.user);
+  return isName(v) ? v : null;
+}
+
+export function getBudgets(): BudgetType[] {
+  migrate();
+  const v = readRaw(KEYS.budgets);
+  return Array.isArray(v) ? v.map(toBudget).filter((b): b is BudgetType => b !== null) : [];
+}
+
+export function getExpenses(): ExpenseType[] {
+  migrate();
+  const v = readRaw(KEYS.expenses);
+  return Array.isArray(v) ? v.map(toExpense).filter((e): e is ExpenseType => e !== null) : [];
+}
+
+export function getBudget(id: string): BudgetType | null {
+  return getBudgets().find((b) => b.id === id) ?? null;
+}
+
+export function getExpensesOf(budgetId: string): ExpenseType[] {
+  return getExpenses().filter((e) => e.budgetId === budgetId);
+}
+
+// ---------- Input parsing ----------
+/** Reads Persian, Arabic and Latin digits and separators. Returns null when not a valid positive amount. */
+export function parseAmount(v: FormDataEntryValue | null | undefined): number | null {
+  if (typeof v !== "string") return null;
+  const s = v
+    .replace(/[۰-۹]/g, (d) => String(d.charCodeAt(0) - 1776))
+    .replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 1632))
+    .replace(/٫/g, ".")
+    .replace(/[٬,،\s]/g, "");
+  if (!/^\d+(\.\d{0,2})?$/.test(s)) return null;
+  const n = Number(s);
+  return isAmount(n) ? n : null;
+}
+
+/** Trims and checks a name from a form. Throws a translated error when invalid. */
+export function parseName(v: FormDataEntryValue | null | undefined): string {
+  const s = typeof v === "string" ? v.replace(/\s+/g, " ").trim() : "";
+  if (!s || s.length > MAX_NAME) throw new Error(t("errName", { max: MAX_NAME }));
+  return s;
+}
+
+function newId(): string {
+  if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") return crypto.randomUUID();
+  const b = new Uint8Array(16);
+  crypto.getRandomValues(b);
+  return Array.from(b, (x) => x.toString(16).padStart(2, "0")).join("");
+}
+
+// ---------- Actions ----------
+export function setUserName(name: string) {
+  write(KEYS.user, name);
+}
+
+export function createBudget(name: string, amount: number) {
+  const budgets = getBudgets();
+  const key = name.toLocaleLowerCase();
+  if (budgets.some((b) => b.name.toLocaleLowerCase() === key)) throw new Error(t("errDuplicateBudget"));
+  const budget: BudgetType = {
+    id: newId(),
+    name,
+    amount,
     createdAt: Date.now(),
-    amount: +amount,
-    color: generateRandomColor(),
+    color: `${(budgets.length * 34) % 360} 65% 50%`,
   };
-  return localStorage.setItem(
-    "budgets",
-    // @ts-ignore
-    JSON.stringify([...existingBudgets, newItem])
-  );
-};
+  write(KEYS.budgets, [...budgets, budget]);
+}
 
+export function createExpense(name: string, amount: number, budgetId: string) {
+  if (!getBudget(budgetId)) throw new Error(t("errBudgetMissing"));
+  const expense: ExpenseType = { id: newId(), name, amount, budgetId, createdAt: Date.now() };
+  write(KEYS.expenses, [...getExpenses(), expense]);
+}
 
+export function deleteExpense(id: string) {
+  write(KEYS.expenses, getExpenses().filter((e) => e.id !== id));
+}
 
-// total spent by budget
-export const calculateSpentByBudget = (budgetId: string) => {
-  const expenses: BudgetType[] = fetchData("expenses") ?? [];
-  const budgetSpent = expenses.reduce((acc : number, expense: BudgetType) => {
-    // check if expense.id === budgetId I passed in
-    if (expense.budgetId !== budgetId) return acc;
+export function deleteBudgetAndExpenses(id: string) {
+  write(KEYS.budgets, getBudgets().filter((b) => b.id !== id));
+  write(KEYS.expenses, getExpenses().filter((e) => e.budgetId !== id));
+}
 
-    // add the current amount to my total
-    return (acc += expense.amount);
-  }, 0);
-  return budgetSpent;
-};
+/** Removes the name, every budget and every expense from this device. */
+export function deleteAllData() {
+  Object.values(KEYS).forEach(remove);
+  Object.values(OLD_KEYS).forEach(remove);
+}
 
-// Format currency
+// ---------- Totals and formatting ----------
+export const calculateSpentByBudget = (budgetId: string) =>
+  getExpensesOf(budgetId).reduce((acc, e) => acc + e.amount, 0);
+
 export const formatCurrency = (amt: number) => {
-  return amt.toLocaleString(undefined, {
-    style: "currency",
-    currency: "USD",
-  });
+  try {
+    return amt.toLocaleString(locale(), { style: "currency", currency: "AFN", maximumFractionDigits: 2 });
+  } catch {
+    return amt.toLocaleString("fa-AF", { style: "currency", currency: "AFN", maximumFractionDigits: 2 });
+  }
 };
 
-// Formating percentages
-export const formatPercentage = (amt: number) => {
-  return amt.toLocaleString(undefined, {
-    style: "percent",
-    minimumFractionDigits: 0,
-  });
-};
+export const formatPercentage = (amt: number) =>
+  amt.toLocaleString(locale(), { style: "percent", minimumFractionDigits: 0 });
 
-// Get all items from local storage
-export const getAllMatchingItems = ({ category, key, value }: {category : string , key : string , value : string}) => {
-  const data = fetchData(category) ?? [];
-  // @ts-ignore
-  return data.filter((item) => item[key] === value);
-};
-
-// create expense
-export const createExpense = ({ name, amount, budgetId } : ExpenseType) => {
-  const newItem = {
-    id: crypto.randomUUID(),
-    name: name,
-    createdAt: Date.now(),
-    amount: +amount,
-    budgetId: budgetId,
-  };
-  const existingExpenses = fetchData("expenses") ?? [];
-  return localStorage.setItem(
-    "expenses",
-    // @ts-ignore
-    JSON.stringify([...existingExpenses, newItem])
-  );
-};
-
-// FORMATTING
-export const formatDateToLocaleString = (epoch : string) =>
-  new Date(epoch).toLocaleDateString();
-
+export const formatDate = (epoch: number) =>
+  new Date(epoch).toLocaleDateString(locale(), { year: "numeric", month: "short", day: "numeric" });

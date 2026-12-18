@@ -1,11 +1,12 @@
 import { useEffect, useRef } from "react";
 import { HiCurrencyDollar } from "react-icons/hi";
 import { useFetcher } from "react-router-dom";
+import { MAX_NAME } from "../helper";
+import { t } from "../i18n";
 
 const AddBudgetForm = () => {
   const fetcher = useFetcher();
   const isSubmitting = fetcher.state === "submitting";
-
   const formRef = useRef<HTMLFormElement>(null);
   const focusRef = useRef<HTMLInputElement>(null);
 
@@ -18,39 +19,33 @@ const AddBudgetForm = () => {
 
   return (
     <div className="form-wrapper">
-      <h2 className="h3">Create budget</h2>
-      <fetcher.Form method="post" className="grid-sm" ref={formRef}>
+      <h2 className="h3">{t("createBudget")}</h2>
+      <fetcher.Form method="post" action="/" className="grid-sm" ref={formRef}>
         <div className="grid-xs">
-          <label htmlFor="newBudget">Budget Name</label>
-          <input
-            type="text"
-            name="newBudget"
-            id="newBudget"
-            placeholder="e.g., Groceries"
-            required
-            ref={focusRef}
-          />
+          <label htmlFor="newBudget">{t("budgetName")}</label>
+          <input type="text" name="newBudget" id="newBudget" placeholder={t("budgetNamePh")} required maxLength={MAX_NAME} ref={focusRef} />
         </div>
         <div className="grid-xs">
-          <label htmlFor="newBudgetAmount">Amount</label>
+          <label htmlFor="newBudgetAmount">{t("amount")}</label>
           <input
-            type="number"
-            step="0.01"
+            type="text"
+            inputMode="decimal"
             name="newBudgetAmount"
             id="newBudgetAmount"
-            placeholder="e.g., $350"
+            placeholder={t("budgetAmountPh")}
             required
-            inputMode="decimal"
+            maxLength={20}
+            autoComplete="off"
           />
         </div>
         <input type="hidden" name="_action" value="createBudget" />
         <button type="submit" className="btn btn--dark" disabled={isSubmitting}>
           {isSubmitting ? (
-            <span>Submitting…</span>
+            <span>{t("submitting")}</span>
           ) : (
             <>
-              <span>Create budget</span>
-              <HiCurrencyDollar color="white" size={20} />
+              <span>{t("createBudget")}</span>
+              <HiCurrencyDollar size={20} />
             </>
           )}
         </button>

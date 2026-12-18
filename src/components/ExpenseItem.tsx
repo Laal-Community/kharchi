@@ -1,61 +1,38 @@
-// rrd imports
 import { BiTrash } from "react-icons/bi";
 import { Link, useFetcher } from "react-router-dom";
-import {
-  formatCurrency,
-  formatDateToLocaleString,
-  getAllMatchingItems,
-} from "../helper";
+import { formatCurrency, formatDate } from "../helper";
+import { t } from "../i18n";
+import type { BudgetType, ExpenseType } from "../types";
 
 interface Props {
-  expense: {
-    id: string;
-    category: string;
-    name: string;
-    amount: number;
-    createdAt: string;
-    budgetId: string;
-  };
+  expense: ExpenseType;
+  budget?: BudgetType;
   showBudget?: boolean;
 }
 
-const ExpenseItem = ({ expense, showBudget }: Props) => {
+const ExpenseItem = ({ expense, budget, showBudget }: Props) => {
   const fetcher = useFetcher();
-
-  const budget = getAllMatchingItems({
-    category: "budgets",
-    key: "id",
-    value: expense.budgetId,
-  })[0];
-
   return (
     <>
       <td>{expense.name}</td>
       <td>{formatCurrency(expense.amount)}</td>
-      <td>{formatDateToLocaleString(expense.createdAt)}</td>
+      <td>{formatDate(expense.createdAt)}</td>
       {showBudget && (
         <td>
-          <Link
-            to={`/budget/${budget.id}`}
-            style={
-              {
-                "--accent": budget.color,
-              } as React.CSSProperties
-            }
-          >
-            {budget.name}
-          </Link>
+          {budget ? (
+            <Link to={`/budget/${encodeURIComponent(budget.id)}`} style={{ "--accent": budget.color } as React.CSSProperties}>
+              {budget.name}
+            </Link>
+          ) : (
+            "—"
+          )}
         </td>
       )}
       <td>
         <fetcher.Form method="post">
           <input type="hidden" name="_action" value="deleteExpense" />
           <input type="hidden" name="expenseId" value={expense.id} />
-          <button
-            type="submit"
-            className="btn btn--warning"
-            aria-label={`Delete ${expense.name} expense`}
-          >
+          <button type="submit" className="btn btn--warning" aria-label={`${t("deleteExpenseAria")}: ${expense.name}`}>
             <BiTrash width={20} />
           </button>
         </fetcher.Form>

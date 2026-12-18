@@ -1,35 +1,30 @@
-// component import
+import { getBudgets } from "../helper";
+import { t } from "../i18n";
+import type { ExpenseType } from "../types";
 import ExpenseItem from "./ExpenseItem";
 
 interface Props {
-  expenses: {
-    id: string;
-    category: string;
-    name: string;
-    amount: number;
-    createdAt: string;
-    budgetId: string;
-  }[];
+  expenses: ExpenseType[];
   showBudget?: boolean;
 }
 
 const Table = ({ expenses, showBudget = true }: Props) => {
+  const budgets = new Map(getBudgets().map((b) => [b.id, b]));
+  const heads = [t("colName"), t("colAmount"), t("colDate"), ...(showBudget ? [t("colBudget")] : []), ""];
   return (
     <div className="table">
       <table>
         <thead>
           <tr>
-            {["Name", "Amount", "Date", showBudget ? "Budget" : "", ""].map(
-              (i, index) => (
-                <th key={index}>{i}</th>
-              )
-            )}
+            {heads.map((h, i) => (
+              <th key={i}>{h}</th>
+            ))}
           </tr>
         </thead>
         <tbody>
           {expenses.map((expense) => (
             <tr key={expense.id}>
-              <ExpenseItem expense={expense} showBudget={showBudget} />
+              <ExpenseItem expense={expense} budget={budgets.get(expense.budgetId)} showBudget={showBudget} />
             </tr>
           ))}
         </tbody>
