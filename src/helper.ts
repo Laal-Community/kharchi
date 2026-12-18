@@ -166,6 +166,19 @@ export function deleteBudgetAndExpenses(id: string) {
   write(KEYS.expenses, getExpenses().filter((e) => e.budgetId !== id));
 }
 
+export function deleteAllExpenses() {
+  write(KEYS.expenses, []);
+}
+
+/** Everything the app keeps, as a JSON backup the user can download. */
+export function exportData() {
+  return JSON.stringify(
+    { app: "kharchi", version: 1, exportedAt: new Date().toISOString(), userName: getUserName(), budgets: getBudgets(), expenses: getExpenses() },
+    null,
+    2
+  );
+}
+
 /** Removes the name, every budget and every expense from this device. */
 export function deleteAllData() {
   Object.values(KEYS).forEach(remove);

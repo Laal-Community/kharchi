@@ -4,6 +4,7 @@ import {
   createBudget,
   createExpense,
   deleteAllData,
+  deleteAllExpenses,
   deleteBudgetAndExpenses,
   deleteExpense,
   getBudget,
@@ -34,7 +35,7 @@ export const dashboardLoader = () => ({
 
 export const expensesLoader = () => ({ budgets: getBudgets(), expenses: getExpenses() });
 export const budgetsLoader = () => ({ budgets: getBudgets() });
-export const statsLoader = () => ({ budgets: getBudgets(), expenses: getExpenses() });
+export const settingsLoader = () => ({ userName: getUserName(), budgets: getBudgets(), expenses: getExpenses() });
 
 export function budgetLoader({ params }: LoaderFunctionArgs) {
   const budget = params.id ? getBudget(params.id) : null;
@@ -53,6 +54,23 @@ export async function formAction({ request }: ActionFunctionArgs) {
         const name = parseName(data.get("userName"));
         setUserName(name);
         toast.success(t("toastWelcome", { name }));
+        return { ok: true as const };
+      }
+      case "renameUser": {
+        const name = parseName(data.get("userName"));
+        setUserName(name);
+        toast.success(t("toastRenamed"));
+        return { ok: true as const };
+      }
+      case "deleteBudget": {
+        const id = data.get("budgetId");
+        if (typeof id === "string") deleteBudgetAndExpenses(id);
+        toast.success(t("toastBudgetDeleted"));
+        return { ok: true as const };
+      }
+      case "deleteAllExpenses": {
+        deleteAllExpenses();
+        toast.success(t("toastExpensesDeleted"));
         return { ok: true as const };
       }
       case "createBudget": {

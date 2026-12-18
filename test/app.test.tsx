@@ -69,12 +69,44 @@ it("creates a budget on the budgets page and an expense on the expenses page", a
   expect(JSON.parse(localStorage.getItem("kharchi:expenses")!)).toHaveLength(1);
   expect(el.textContent).toContain("برق");
 
-  const stats = el.querySelector('.nav-links a[href="/stats"]') as HTMLAnchorElement;
+  const dash = el.querySelector('.nav-links a[href="/"]') as HTMLAnchorElement;
   await act(async () => {
-    stats.click();
+    dash.click();
     await tick();
   });
   expect(el.textContent).toContain("۱٬۲۰۰ افغانی");
   expect(el.querySelectorAll(".col")).toHaveLength(6);
+
+  // Settings: rename, then delete the budget through our own dialog (never window.confirm).
+  const nativeConfirm = vi.spyOn(window, "confirm");
+  const settings = el.querySelector('.nav-links a[href="/settings"]') as HTMLAnchorElement;
+  await act(async () => {
+    settings.click();
+    await tick();
+  });
+  const nameInput = el.querySelector('input[name="userName"]') as HTMLInputElement;
+  nameInput.value = "هما";
+  await act(async () => {
+    nameInput.form!.requestSubmit();
+    await tick();
+    await tick();
+  });
+  expect(JSON.parse(localStorage.getItem("kharchi:userName")!)).toBe("هما");
+
+  const del = [...el.querySelectorAll(".set-list button")][0] as HTMLButtonElement;
+  await act(async () => {
+    del.click();
+    await tick();
+  });
+  expect(document.querySelector('[role="alertdialog"]')).not.toBeNull();
+  await act(async () => {
+    (document.querySelector(".modal .btn--danger") as HTMLButtonElement).click();
+    await tick();
+    await tick();
+  });
+  expect(document.querySelector('[role="alertdialog"]')).toBeNull();
+  expect(JSON.parse(localStorage.getItem("kharchi:budgets")!)).toHaveLength(0);
+  expect(JSON.parse(localStorage.getItem("kharchi:expenses")!)).toHaveLength(0);
+  expect(nativeConfirm).not.toHaveBeenCalled();
   await act(async () => root.unmount());
 });

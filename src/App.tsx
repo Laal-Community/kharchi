@@ -1,5 +1,5 @@
 import { Toaster } from "react-hot-toast";
-import { createBrowserRouter, RouterProvider } from "react-router-dom";
+import { createBrowserRouter, redirect, RouterProvider } from "react-router-dom";
 import {
   budgetLoader,
   budgetsLoader,
@@ -9,7 +9,7 @@ import {
   expensesLoader,
   formAction,
   layoutLoader,
-  statsLoader,
+  settingsLoader,
 } from "./actions";
 import { useLang } from "./i18n";
 import MainPage from "./layout/Main";
@@ -18,7 +18,8 @@ import DashboardPage from "./pages/Dashboard";
 import ErrorPage from "./pages/Error";
 import BudgetsPage from "./pages/Budgets";
 import ExpensesPage from "./pages/Expenses";
-import StatsPage from "./pages/Stats";
+import SettingsPage from "./pages/Settings";
+import { ConfirmProvider } from "./components/ConfirmDialog";
 
 const router = createBrowserRouter([
   {
@@ -29,7 +30,9 @@ const router = createBrowserRouter([
     children: [
       { index: true, element: <DashboardPage />, loader: dashboardLoader, action: formAction, errorElement: <ErrorPage /> },
       { path: "budgets", element: <BudgetsPage />, loader: budgetsLoader, action: formAction, errorElement: <ErrorPage /> },
-      { path: "stats", element: <StatsPage />, loader: statsLoader, errorElement: <ErrorPage /> },
+      { path: "settings", element: <SettingsPage />, loader: settingsLoader, action: formAction, errorElement: <ErrorPage /> },
+      // The stats page became the dashboard.
+      { path: "stats", loader: () => redirect("/") },
       { path: "expenses", element: <ExpensesPage />, loader: expensesLoader, action: formAction, errorElement: <ErrorPage /> },
       {
         path: "budget/:id",
@@ -49,7 +52,9 @@ function App() {
   const lang = useLang();
   return (
     <div className="App" key={lang}>
-      <RouterProvider router={router} />
+      <ConfirmProvider>
+        <RouterProvider router={router} />
+      </ConfirmProvider>
       <Toaster position="top-center" toastOptions={{ style: { fontSize: "15px", fontWeight: "normal" } }} />
     </div>
   );
