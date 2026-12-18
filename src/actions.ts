@@ -18,8 +18,9 @@ import {
 import { t } from "./i18n";
 
 const fail = (e: unknown) => {
-  toast.error(e instanceof Error ? e.message : t("errGeneric"));
-  return null;
+  const error = e instanceof Error ? e.message : t("errGeneric");
+  toast.error(error);
+  return { ok: false as const, error };
 };
 
 // ---------- Loaders ----------
@@ -50,7 +51,7 @@ export async function formAction({ request }: ActionFunctionArgs) {
         const name = parseName(data.get("userName"));
         setUserName(name);
         toast.success(t("toastWelcome", { name }));
-        return null;
+        return { ok: true as const };
       }
       case "createBudget": {
         const name = parseName(data.get("newBudget"));
@@ -58,7 +59,7 @@ export async function formAction({ request }: ActionFunctionArgs) {
         if (amount == null) throw new Error(t("errAmount"));
         createBudget(name, amount);
         toast.success(t("toastBudgetCreated"));
-        return null;
+        return { ok: true as const };
       }
       case "createExpense": {
         const name = parseName(data.get("newExpense"));
@@ -68,13 +69,13 @@ export async function formAction({ request }: ActionFunctionArgs) {
         if (typeof budgetId !== "string") throw new Error(t("errBudgetMissing"));
         createExpense(name, amount, budgetId);
         toast.success(t("toastExpenseCreated", { name }));
-        return null;
+        return { ok: true as const };
       }
       case "deleteExpense": {
         const id = data.get("expenseId");
         if (typeof id === "string") deleteExpense(id);
         toast.success(t("toastExpenseDeleted"));
-        return null;
+        return { ok: true as const };
       }
       default:
         return null;

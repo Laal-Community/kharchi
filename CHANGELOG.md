@@ -4,6 +4,8 @@
 
 Bugify becomes **Kharchi (خرچی)**, a Laal Community app.
 
+- New bento-grid design: summary tile with totals and a spending ring, budgets as tiles, expenses as a clean list; light motion that plays once (tiles rise in, bars and the ring fill), dark mode, and respect for reduced-motion settings.
+- Fixed: creating a budget did nothing (the form posted to the layout route instead of the dashboard).
 - New name, logo, colours and illustration; Persian is the main language and Pashto the second, with a language switch. The whole app is right-to-left with the bundled Vazirmatn font.
 - Amounts in Afghani (؋), dates in the Solar Hijri calendar; amounts can be typed with Persian or Latin digits.
 - Security: dependencies updated (19 known vulnerabilities, 2 critical, now 0); Content Security Policy and security headers; every input validated (name length, positive bounded amounts, expense only for an existing budget); corrupted or tampered storage no longer crashes the app; "Delete all data" now really removes budgets and expenses, not just the name; error pages no longer show raw errors; no source maps in the build.

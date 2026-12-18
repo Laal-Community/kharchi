@@ -1,6 +1,6 @@
 import { act } from "react";
 import { createRoot } from "react-dom/client";
-import { it, expect } from "vitest";
+import { it, expect, vi } from "vitest";
 import { setLang } from "../src/i18n";
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 const tick = () => new Promise((r) => setTimeout(r, 80));
@@ -13,10 +13,10 @@ it("renders the dashboard in Persian and Pashto, a budget page and a missing bud
   const el = document.createElement("div"); document.body.append(el);
   const root = createRoot(el);
   await act(async () => { root.render(<App />); await tick(); });
-  expect(el.textContent).toContain("خوش آمدی، همایون");
+  expect(el.textContent).toContain("خوش آمدی،همایون");
   expect(el.textContent).toContain("بیشتر از بودجه");
   await act(async () => { setLang("ps"); await tick(); });
-  expect(el.textContent).toContain("ښه راغلئ، همایون");
+  expect(el.textContent).toContain("ښه راغلئ،همایون");
   await act(async () => { setLang("fa"); await tick(); });
   const link = [...el.querySelectorAll("a")].find(a => a.getAttribute("href") === "/budget/b1")!;
   await act(async () => { link.click(); await tick(); });
@@ -24,5 +24,43 @@ it("renders the dashboard in Persian and Pashto, a budget page and a missing bud
   window.history.pushState({}, "", "/budget/nope");
   await act(async () => { window.dispatchEvent(new PopStateEvent("popstate")); await tick(); });
   expect(el.textContent).toContain("این بودجه پیدا نشد.");
+  await act(async () => root.unmount());
+});
+
+it("creates a budget and an expense from the dashboard forms", async () => {
+  localStorage.clear();
+  localStorage.setItem("kharchi:userName", JSON.stringify("همایون"));
+  window.history.pushState({}, "", "/");
+  vi.resetModules();
+  const { default: App } = await import("../src/App");
+  const el = document.createElement("div");
+  document.body.append(el);
+  const root = createRoot(el);
+  await act(async () => {
+    root.render(<App />);
+    await tick();
+  });
+  const fill = (id: string, v: string) => {
+    (el.querySelector(`#${id}`) as HTMLInputElement).value = v;
+  };
+  fill("newBudget", "کرایه");
+  fill("newBudgetAmount", "۸۰۰۰");
+  await act(async () => {
+    (el.querySelector("#newBudget") as HTMLInputElement).form!.requestSubmit();
+    await tick();
+    await tick();
+  });
+  expect(JSON.parse(localStorage.getItem("kharchi:budgets")!)).toHaveLength(1);
+  expect(el.textContent).toContain("کرایه");
+
+  fill("newExpense", "برق");
+  fill("newExpenseAmount", "1200");
+  await act(async () => {
+    (el.querySelector("#newExpense") as HTMLInputElement).form!.requestSubmit();
+    await tick();
+    await tick();
+  });
+  expect(JSON.parse(localStorage.getItem("kharchi:expenses")!)).toHaveLength(1);
+  expect(el.textContent).toContain("برق");
   await act(async () => root.unmount());
 });

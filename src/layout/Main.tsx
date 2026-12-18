@@ -1,23 +1,21 @@
-import { Outlet, useLoaderData } from "react-router-dom";
+import { Outlet, useLoaderData, useNavigation } from "react-router-dom";
 import Nav from "../components/Nav";
 import { t } from "../i18n";
-import "./Main.scss";
 
 const MainPage = () => {
   const { userName } = useLoaderData() as { userName: string | null };
+  const busy = useNavigation().state !== "idle";
   return (
     <div className="layout">
+      <div className={`route-bar${busy ? " is-busy" : ""}`} aria-hidden="true" />
       <Nav userName={userName} />
-      <main>
+      <main className="container">
         <Outlet />
       </main>
       <footer className="site-foot">
-        <img className="wave-img" src="/wave.svg" alt="" />
-        <p>
-          <a href="https://github.com/Laal-Community" target="_blank" rel="noopener noreferrer">
-            {t("footer")}
-          </a>
-        </p>
+        <a href="https://github.com/Laal-Community" target="_blank" rel="noopener noreferrer">
+          {t("footer")}
+        </a>
       </footer>
     </div>
   );

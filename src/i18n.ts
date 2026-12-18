@@ -81,6 +81,23 @@ const fa = {
   goHome: "صفحهٔ اصلی",
 
   footer: "ساختهٔ لعل کمیونیتی",
+
+  totalBudget: "کل بودجه",
+  totalSpent: "خرچ شده",
+  totalLeft: "باقی‌مانده",
+  spentShare: "از بودجه خرچ شده",
+  budgetsCount: "بودجه",
+  expensesCount: "خرچ",
+  thisMonthHint: "خلاصهٔ همهٔ بودجه‌ها",
+  featPrivacyT: "فقط روی دستگاه شما",
+  featPrivacyB: "سرور و ثبت‌نام ندارد؛ هیچ عددی جایی فرستاده نمی‌شود.",
+  featAfnT: "به افغانی",
+  featAfnB: "مبلغ‌ها به ؋ و تاریخ‌ها به هجری شمسی.",
+  featLangT: "فارسی و پشتو",
+  featLangB: "با یک دکمه زبان را عوض کنید.",
+  featDigitsT: "ارقام فارسی",
+  featDigitsB: "مبلغ را با ارقام فارسی یا انگلیسی بنویسید.",
+  backToDashboard: "برگشت به داشبورد",
 };
 
 type Dict = typeof fa;
@@ -163,6 +180,23 @@ const ps: Dict = {
   goHome: "لومړۍ پاڼه",
 
   footer: "د لعل کمیونټي جوړونه",
+
+  totalBudget: "ټوله بودیجه",
+  totalSpent: "لګول شوي",
+  totalLeft: "پاتې",
+  spentShare: "له بودیجې لګول شوي",
+  budgetsCount: "بودیجې",
+  expensesCount: "لګښتونه",
+  thisMonthHint: "د ټولو بودیجو لنډیز",
+  featPrivacyT: "یوازې ستاسو په وسیله کې",
+  featPrivacyB: "سرور او ثبت‌نام نه لري؛ هېڅ شمېره چېرته نه لېږل کېږي.",
+  featAfnT: "په افغانۍ",
+  featAfnB: "اندازې په ؋ او نېټې په لمریز هجري.",
+  featLangT: "فارسي او پښتو",
+  featLangB: "په یوه تڼۍ ژبه بدله کړئ.",
+  featDigitsT: "فارسي عددونه",
+  featDigitsB: "اندازه په فارسي یا انګلیسي عددونو ولیکئ.",
+  backToDashboard: "ډشبورډ ته بېرته",
 };
 
 export type MsgKey = keyof Dict;
