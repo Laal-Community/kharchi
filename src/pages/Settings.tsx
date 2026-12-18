@@ -2,7 +2,6 @@ import { useEffect, useRef } from "react";
 import { BiDownload, BiTrash } from "react-icons/bi";
 import { useFetcher, useLoaderData, useSubmit } from "react-router-dom";
 import { useConfirm } from "../components/ConfirmDialog";
-import { LangSwitch } from "../components/Nav";
 import { calculateSpentByBudget, exportData, formatCurrency, MAX_NAME } from "../helper";
 import { t } from "../i18n";
 import type { BudgetType, ExpenseType } from "../types";
@@ -54,7 +53,7 @@ const SettingsPage = () => {
         <h1>{t("settingsTitle")}</h1>
       </header>
 
-      <div className="tile span-6" style={tile()}>
+      <div className="tile span-12" style={tile()}>
         <h2 className="tile-title">{t("settingsName")}</h2>
         <p className="muted small">{t("settingsNameHint")}</p>
         <rename.Form method="post" className="inline-form">
@@ -66,10 +65,6 @@ const SettingsPage = () => {
         </rename.Form>
       </div>
 
-      <div className="tile span-6" style={tile()}>
-        <h2 className="tile-title">{t("settingsLang")}</h2>
-        <LangSwitch />
-      </div>
 
       <div className="tile span-12" style={tile()}>
         <h2 className="tile-title">{t("settingsBudgets")}</h2>

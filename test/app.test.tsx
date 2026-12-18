@@ -21,6 +21,13 @@ it("renders the dashboard in Persian and Pashto, a budget page and a missing bud
   const link = [...el.querySelectorAll("a")].find(a => a.getAttribute("href") === "/budget/b1")!;
   await act(async () => { link.click(); await tick(); });
   expect(el.textContent).toContain("حذف بودجه");
+  const before = document.documentElement.dataset.theme;
+  await act(async () => {
+    (el.querySelector(".theme-btn") as HTMLButtonElement).click();
+    await tick();
+  });
+  expect(document.documentElement.dataset.theme).not.toBe(before);
+  expect(localStorage.getItem("kharchi:theme")).toBe(document.documentElement.dataset.theme);
   window.history.pushState({}, "", "/budget/nope");
   await act(async () => { window.dispatchEvent(new PopStateEvent("popstate")); await tick(); });
   expect(el.textContent).toContain("این بودجه پیدا نشد.");

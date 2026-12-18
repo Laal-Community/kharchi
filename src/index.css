@@ -24,19 +24,18 @@
   color-scheme: light;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: 165 22% 7%;
-    --surface: 165 18% 11%;
-    --surface-2: 165 16% 14%;
-    --text: 150 20% 94%;
-    --muted: 155 9% 64%;
-    --line: 162 12% 20%;
-    --brand: 156 58% 42%;
-    --shadow: 0 1px 2px hsl(0 0% 0% / 0.3), 0 10px 28px -14px hsl(0 0% 0% / 0.6);
-    --shadow-hover: 0 2px 4px hsl(0 0% 0% / 0.3), 0 20px 44px -16px hsl(0 0% 0% / 0.7);
-    color-scheme: dark;
-  }
+/* Dark theme: chosen in the header toggle, or the system's choice until the user picks (src/theme.ts). */
+:root[data-theme="dark"] {
+  --bg: 165 22% 7%;
+  --surface: 165 18% 11%;
+  --surface-2: 165 16% 14%;
+  --text: 150 20% 94%;
+  --muted: 155 9% 64%;
+  --line: 162 12% 20%;
+  --brand: 156 58% 42%;
+  --shadow: 0 1px 2px hsl(0 0% 0% / 0.3), 0 10px 28px -14px hsl(0 0% 0% / 0.6);
+  --shadow-hover: 0 2px 4px hsl(0 0% 0% / 0.3), 0 20px 44px -16px hsl(0 0% 0% / 0.7);
+  color-scheme: dark;
 }
 
 *,
@@ -401,6 +400,81 @@ input[type="text"]:focus, select:focus {
 
 /* Toasts sit under the sticky bar */
 [data-rht-toaster] { top: 76px !important; }
+
+/* Smooth colour change when the theme flips (only then, so page loads stay instant). */
+:root.theme-anim, :root.theme-anim * {
+  transition: background-color 0.35s ease, border-color 0.35s ease, color 0.35s ease !important;
+}
+
+/* ---------- Header control: language + light/dark in one capsule ---------- */
+.hdr-ctrl {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  background: hsl(var(--surface));
+  border: 1px solid hsl(var(--line));
+  box-shadow: var(--shadow);
+}
+.lang-pill {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  isolation: isolate;
+}
+.lang-pill::before {
+  /* the sliding thumb */
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset-block: 0;
+  inset-inline-start: 0;
+  width: 50%;
+  border-radius: 999px;
+  background: hsl(var(--brand));
+  box-shadow: 0 4px 12px -4px hsl(var(--brand) / 0.7);
+  transition: transform 0.45s var(--ease);
+}
+.lang-pill[data-lang="ps"]::before { transform: translateX(-100%); }
+.lang-pill button {
+  min-height: 34px;
+  min-width: 54px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: hsl(var(--muted));
+  transition: color 0.3s;
+}
+.lang-pill button[aria-pressed="true"] { color: #fff; }
+.hdr-sep { width: 1px; height: 22px; background: hsl(var(--line)); margin-inline: 2px; }
+
+.theme-btn {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: hsl(var(--gold));
+  transition: background 0.25s, transform 0.25s var(--ease);
+}
+.theme-btn:hover { background: hsl(var(--gold) / 0.12); }
+.theme-btn:active { transform: scale(0.9); }
+.theme-btn svg { width: 22px; height: 22px; overflow: visible; }
+/* Sun turns into a moon: the core grows, a cut-out circle slides over it, the rays fold in. */
+.theme-btn .core { transition: r 0.45s var(--ease); }
+.theme-btn .cut { transition: transform 0.5s var(--ease); transform: translate(12px, -12px); }
+.theme-btn .rays { transform-origin: 12px 12px; transition: transform 0.5s var(--ease), opacity 0.3s; }
+:root[data-theme="dark"] .theme-btn { color: hsl(48 90% 78%); }
+:root[data-theme="dark"] .theme-btn .core { r: 9; }
+:root[data-theme="dark"] .theme-btn .cut { transform: translate(0, 0); }
+:root[data-theme="dark"] .theme-btn .rays { transform: rotate(-90deg) scale(0.4); opacity: 0; }
 
 /* ---------- Navigation ---------- */
 .nav-links { display: flex; gap: 4px; }

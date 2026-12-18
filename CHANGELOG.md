@@ -5,7 +5,8 @@
 Bugify becomes **Kharchi (خرچی)**, a Laal Community app.
 
 - Pages: Dashboard (with all the stats), Budgets, Expenses (with a filter per budget) and Settings; top navigation on desktop, a bottom tab bar on phones.
-- Settings: change your name and language, delete single budgets, delete all expenses, download a JSON backup, and delete everything.
+- Header capsule: a sliding فا / پښ language switch next to a light/dark toggle whose sun turns into a moon; the theme follows the system until you pick one.
+- Settings: change your name, delete single budgets, delete all expenses, download a JSON backup, and delete everything.
 - Our own confirmation dialog (keyboard friendly, bottom sheet on phones) replaces the browser's confirm(); the delete button left the header.
 - Dashboard stats: this month vs last month, total spent, average and largest expense, share of budget spent, spending per budget against its limit, and spending per Solar Hijri month for the last six months.
 - Amounts are written as "افغانی" instead of the ؋ sign; calmer, less crowded layout.

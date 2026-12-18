@@ -1,4 +1,5 @@
 import "@fontsource-variable/vazirmatn";
+import "./theme";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import App from "./App.tsx";
