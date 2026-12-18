@@ -176,16 +176,88 @@ export function deleteAllData() {
 export const calculateSpentByBudget = (budgetId: string) =>
   getExpensesOf(budgetId).reduce((acc, e) => acc + e.amount, 0);
 
-export const formatCurrency = (amt: number) => {
-  try {
-    return amt.toLocaleString(locale(), { style: "currency", currency: "AFN", maximumFractionDigits: 2 });
-  } catch {
-    return amt.toLocaleString("fa-AF", { style: "currency", currency: "AFN", maximumFractionDigits: 2 });
-  }
-};
+/** Amount in Afghani, written out ("۵٬۰۰۰ افغانی") instead of the ؋ sign. */
+export const formatNumber = (amt: number) => amt.toLocaleString(locale(), { maximumFractionDigits: 2 });
+export const formatCurrency = (amt: number) => `${formatNumber(amt)} ${t("afn")}`;
 
 export const formatPercentage = (amt: number) =>
   amt.toLocaleString(locale(), { style: "percent", minimumFractionDigits: 0 });
 
 export const formatDate = (epoch: number) =>
   new Date(epoch).toLocaleDateString(locale(), { year: "numeric", month: "short", day: "numeric" });
+
+// ---------- Stats ----------
+const monthKeyFmt = new Intl.DateTimeFormat("en-u-ca-persian-nu-latn", { year: "numeric", month: "numeric" });
+
+/** Solar Hijri year and month of a timestamp, e.g. { y: 1405, m: 9 }. */
+export function hijriMonth(epoch: number) {
+  const parts = monthKeyFmt.formatToParts(new Date(epoch));
+  const y = Number(parts.find((p) => p.type === "year")?.value ?? 0);
+  const m = Number(parts.find((p) => p.type === "month")?.value ?? 0);
+  return { y, m };
+}
+
+export function monthLabel(epoch: number) {
+  return new Date(epoch).toLocaleDateString(`${locale()}-u-ca-persian`, { month: "long" });
+}
+
+export type Stats = {
+  total: number;
+  spent: number;
+  count: number;
+  average: number;
+  largest: ExpenseType | null;
+  thisMonth: number;
+  lastMonth: number;
+  byBudget: { budget: BudgetType; spent: number }[];
+  byMonth: { key: string; label: string; spent: number }[];
+};
+
+/** Totals for the stats page: per budget, per Solar Hijri month (last six), largest expense, this vs last month. */
+export function computeStats(budgets: BudgetType[], expenses: ExpenseType[], now = Date.now()): Stats {
+  const ids = new Map(budgets.map((b) => [b.id, b]));
+  const live = expenses.filter((e) => ids.has(e.budgetId));
+  const spent = live.reduce((a, e) => a + e.amount, 0);
+
+  const byBudget = budgets
+    .map((budget) => ({ budget, spent: live.filter((e) => e.budgetId === budget.id).reduce((a, e) => a + e.amount, 0) }))
+    .sort((a, b) => b.spent - a.spent);
+
+  const cur = hijriMonth(now);
+  const months: { key: string; label: string; spent: number }[] = [];
+  for (let k = 5; k >= 0; k--) {
+    let y = cur.y;
+    let m = cur.m - k;
+    while (m < 1) {
+      m += 12;
+      y -= 1;
+    }
+    months.push({ key: `${y}-${m}`, label: "", spent: 0 });
+  }
+  const index = new Map(months.map((x, i) => [x.key, i]));
+  for (const e of live) {
+    const { y, m } = hijriMonth(e.createdAt);
+    const i = index.get(`${y}-${m}`);
+    if (i != null) {
+      months[i].spent += e.amount;
+      if (!months[i].label) months[i].label = monthLabel(e.createdAt);
+    }
+  }
+  // Label months that had no spending: step back from now about 30 days per month.
+  months.forEach((x, i) => {
+    if (!x.label) x.label = monthLabel(now - (5 - i) * 30.44 * 864e5);
+  });
+
+  const largest = live.reduce<ExpenseType | null>((a, e) => (!a || e.amount > a.amount ? e : a), null);
+  return {
+    total: budgets.reduce((a, b) => a + b.amount, 0),
+    spent,
+    count: live.length,
+    average: live.length ? spent / live.length : 0,
+    largest,
+    thisMonth: months[5].spent,
+    lastMonth: months[4].spent,
+    byBudget,
+    byMonth: months,
+  };
+}

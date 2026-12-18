@@ -20,7 +20,7 @@ const AddBudgetForm = ({ className = "span-6", i = 0 }: { className?: string; i?
 
   return (
     <div className={`tile tile--form ${className}`} style={{ "--i": i } as React.CSSProperties}>
-      <h2 className="tile-title">{t("createBudget")}</h2>
+      <h2 className="tile-title">{t("newBudget")}</h2>
       <fetcher.Form method="post" className="form" ref={formRef}>
         <div className="field">
           <label htmlFor="newBudget">{t("budgetName")}</label>

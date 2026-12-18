@@ -1,6 +1,8 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import {
   calculateSpentByBudget,
+  computeStats,
+  formatCurrency,
   createBudget,
   createExpense,
   deleteAllData,
@@ -89,5 +91,26 @@ describe("storage", () => {
     expect(getUserName()).toBe("Ali");
     expect(getBudgets()).toHaveLength(1);
     expect(localStorage.getItem("userName")).toBeNull();
+  });
+});
+
+describe("stats", () => {
+  it("totals per budget, per month and finds the largest expense", () => {
+    createBudget("a", 1000);
+    createBudget("b", 500);
+    const [a, b] = getBudgets();
+    createExpense("x", 100, a.id);
+    createExpense("y", 700, b.id);
+    const s = computeStats(getBudgets(), getExpenses());
+    expect(s.spent).toBe(800);
+    expect(s.total).toBe(1500);
+    expect(s.largest?.name).toBe("y");
+    expect(s.byBudget[0].budget.id).toBe(b.id);
+    expect(s.byMonth).toHaveLength(6);
+    expect(s.thisMonth).toBe(800);
+  });
+
+  it("writes amounts with the word Afghani, not the sign", () => {
+    expect(formatCurrency(5000)).toBe("۵٬۰۰۰ افغانی");
   });
 });

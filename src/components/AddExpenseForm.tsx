@@ -9,9 +9,10 @@ interface Props {
   budgets: BudgetType[];
   className?: string;
   i?: number;
+  title?: string;
 }
 
-const AddExpenseForm = ({ budgets, className = "span-6", i = 0 }: Props) => {
+const AddExpenseForm = ({ budgets, className = "span-6", i = 0, title }: Props) => {
   const fetcher = useFetcher();
   const isSubmitting = fetcher.state !== "idle";
   const formRef = useRef<HTMLFormElement>(null);
@@ -29,7 +30,7 @@ const AddExpenseForm = ({ budgets, className = "span-6", i = 0 }: Props) => {
   return (
     <div className={`tile tile--form ${className}`} style={{ "--i": i } as React.CSSProperties}>
       <h2 className="tile-title">
-        {t("addExpenseA")} {single && <span className="accent">{single.name}</span>}
+        {title ?? t("addExpenseA")} {!title && single && <span className="accent">{single.name}</span>}
       </h2>
       <fetcher.Form method="post" className="form" ref={formRef}>
         <div className="form-row">
@@ -67,7 +68,7 @@ const AddExpenseForm = ({ budgets, className = "span-6", i = 0 }: Props) => {
           </div>
         )}
         <input type="hidden" name="_action" value="createExpense" />
-        <button type="submit" className="btn btn--dark" disabled={isSubmitting}>
+        <button type="submit" className="btn btn--primary" disabled={isSubmitting}>
           <BiReceipt size={18} />
           <span>{isSubmitting ? t("submitting") : t("addExpense")}</span>
         </button>

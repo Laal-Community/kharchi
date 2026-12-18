@@ -33,6 +33,8 @@ export const dashboardLoader = () => ({
 });
 
 export const expensesLoader = () => ({ budgets: getBudgets(), expenses: getExpenses() });
+export const budgetsLoader = () => ({ budgets: getBudgets() });
+export const statsLoader = () => ({ budgets: getBudgets(), expenses: getExpenses() });
 
 export function budgetLoader({ params }: LoaderFunctionArgs) {
   const budget = params.id ? getBudget(params.id) : null;

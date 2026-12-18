@@ -27,10 +27,10 @@ it("renders the dashboard in Persian and Pashto, a budget page and a missing bud
   await act(async () => root.unmount());
 });
 
-it("creates a budget and an expense from the dashboard forms", async () => {
+it("creates a budget on the budgets page and an expense on the expenses page", async () => {
   localStorage.clear();
   localStorage.setItem("kharchi:userName", JSON.stringify("همایون"));
-  window.history.pushState({}, "", "/");
+  window.history.pushState({}, "", "/budgets");
   vi.resetModules();
   const { default: App } = await import("../src/App");
   const el = document.createElement("div");
@@ -52,7 +52,13 @@ it("creates a budget and an expense from the dashboard forms", async () => {
   });
   expect(JSON.parse(localStorage.getItem("kharchi:budgets")!)).toHaveLength(1);
   expect(el.textContent).toContain("کرایه");
+  expect(el.textContent).toContain("۸٬۰۰۰ افغانی");
 
+  const link = el.querySelector('.nav-links a[href="/expenses"]') as HTMLAnchorElement;
+  await act(async () => {
+    link.click();
+    await tick();
+  });
   fill("newExpense", "برق");
   fill("newExpenseAmount", "1200");
   await act(async () => {
@@ -62,5 +68,13 @@ it("creates a budget and an expense from the dashboard forms", async () => {
   });
   expect(JSON.parse(localStorage.getItem("kharchi:expenses")!)).toHaveLength(1);
   expect(el.textContent).toContain("برق");
+
+  const stats = el.querySelector('.nav-links a[href="/stats"]') as HTMLAnchorElement;
+  await act(async () => {
+    stats.click();
+    await tick();
+  });
+  expect(el.textContent).toContain("۱٬۲۰۰ افغانی");
+  expect(el.querySelectorAll(".col")).toHaveLength(6);
   await act(async () => root.unmount());
 });

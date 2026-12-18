@@ -2,19 +2,23 @@ import { Toaster } from "react-hot-toast";
 import { createBrowserRouter, RouterProvider } from "react-router-dom";
 import {
   budgetLoader,
+  budgetsLoader,
   dashboardLoader,
   deleteBudgetAction,
   deleteUserAction,
   expensesLoader,
   formAction,
   layoutLoader,
+  statsLoader,
 } from "./actions";
 import { useLang } from "./i18n";
 import MainPage from "./layout/Main";
 import BudgetPage from "./pages/Budget";
 import DashboardPage from "./pages/Dashboard";
 import ErrorPage from "./pages/Error";
+import BudgetsPage from "./pages/Budgets";
 import ExpensesPage from "./pages/Expenses";
+import StatsPage from "./pages/Stats";
 
 const router = createBrowserRouter([
   {
@@ -24,6 +28,8 @@ const router = createBrowserRouter([
     errorElement: <ErrorPage />,
     children: [
       { index: true, element: <DashboardPage />, loader: dashboardLoader, action: formAction, errorElement: <ErrorPage /> },
+      { path: "budgets", element: <BudgetsPage />, loader: budgetsLoader, action: formAction, errorElement: <ErrorPage /> },
+      { path: "stats", element: <StatsPage />, loader: statsLoader, errorElement: <ErrorPage /> },
       { path: "expenses", element: <ExpensesPage />, loader: expensesLoader, action: formAction, errorElement: <ErrorPage /> },
       {
         path: "budget/:id",
