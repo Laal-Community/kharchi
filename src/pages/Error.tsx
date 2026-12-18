@@ -1,7 +1,6 @@
-import { BiArrowBack, BiHome } from "react-icons/bi";
+import { BiRightArrowAlt, BiHome } from "react-icons/bi";
 import { isRouteErrorResponse, Link, useNavigate, useRouteError } from "react-router-dom";
 import { t } from "../i18n";
-import "./Error.scss";
 
 const ErrorPage = () => {
   const navigate = useNavigate();
@@ -14,20 +13,22 @@ const ErrorPage = () => {
     : t("errGeneric");
 
   return (
-    <div className="error">
+    <section className="bento">
+      <div className="tile tile--error span-12" style={{ "--i": 0 } as React.CSSProperties}>
       <h1>{t("errorTitle")}</h1>
       <p>{message}</p>
-      <div className="flex-md">
-        <button className="btn btn--dark" onClick={() => navigate(-1)}>
-          <BiArrowBack width={20} />
+      <div className="row-actions">
+        <button className="btn btn--soft" onClick={() => navigate(-1)}>
+          <BiRightArrowAlt width={20} />
           <span>{t("goBack")}</span>
         </button>
-        <Link to="/" className="btn btn--dark">
+        <Link to="/" className="btn btn--primary">
           <BiHome width={20} />
           <span>{t("goHome")}</span>
         </Link>
       </div>
-    </div>
+      </div>
+    </section>
   );
 };
 export default ErrorPage;
